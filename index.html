@@ -408,36 +408,53 @@
   }
 }
 
-function renderAbout() {
-  const el = document.getElementById("aboutContainer");
-  if (!el) return;
+function openDiscoverModal() {
+      const a = appData.about && appData.about[0];
+      if (!a) return;
+      const title = getField(a, "Baslik", "Baslik_EN");
+      const content = getField(a, "Icerik", "Icerik_EN");
+      const img = cleanVal(a["Gorsel"]);
 
-  const isEN = (typeof lang !== "undefined" && lang === "EN");
+      document.getElementById("modalBody").innerHTML = `
+        ${img ? `<img class="cover" src="${img}" referrerpolicy="no-referrer" alt="${title}" />` : ""}
+        <div class="modal-content">
+          <div class="modal-title">${title}</div>
+          <div class="modal-desc">${content}</div>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
 
-  el.innerHTML = `
-    <div class="about-card" style="line-height:1.6;">
-      <h2 style="margin-top:0;">${isEN ? "About & Privacy Policy" : "Hakkında ve Gizlilik Politikası"}</h2>
-      <p>
-        <strong>Tarsus Guide</strong> — ${isEN
-          ? "A city guide application showcasing the historical landmarks, natural beauties, and curated routes of Tarsus."
-          : "Tarsus'un tarihi yerlerini, doğal güzelliklerini ve gezi rotalarını tanıtan şehir rehberi uygulaması."}
-      </p>
-      <p>
-        <strong>${isEN ? "Developer:" : "Geliştirici:"}</strong> Xiphias gladius<br>
-        <strong>${isEN ? "Contact:" : "İletişim:"}</strong> hdemirpaz@gmail.com
-      </p>
+    function renderAbout() {
+      const el = document.getElementById("aboutContainer");
+      if (!el) return;
 
-      <hr style="border:none; border-top:1px solid #e5e7eb; margin:16px 0;" />
+      const isEN = (typeof lang !== "undefined" && lang === "EN");
 
-      <h3>${isEN ? "Privacy Policy" : "Gizlilik Politikası"}</h3>
-      <p>
-        ${isEN
-          ? "Tarsus Guide does not collect, store, or share personal user data. Favorites are stored locally on your device only. External links (such as Google Maps) are subject to the privacy policies of those respective services."
-          : "Tarsus Guide uygulaması kişisel kullanıcı verilerini toplamaz, saklamaz veya üçüncü taraflarla paylaşmaz. Favoriler yalnızca cihazınızın yerel hafızasında tutulur. Harita yönlendirmeleri gibi harici bağlantılar ilgili servislerin kendi gizlilik politikalarına tabidir."}
-      </p>
-    </div>
-  `;
-}
+      el.innerHTML = `
+        <div class="about-card" style="line-height:1.6;">
+          <h2 style="margin-top:0;">${isEN ? "About & Privacy Policy" : "Hakkında ve Gizlilik Politikası"}</h2>
+          <p>
+            <strong>Tarsus Guide</strong> — ${isEN
+              ? "A city guide application showcasing the historical landmarks, natural beauties, and curated routes of Tarsus."
+              : "Tarsus'un tarihi yerlerini, doğal güzelliklerini ve gezi rotalarını tanıtan şehir rehberi uygulaması."}
+          </p>
+          <p>
+            <strong>${isEN ? "Developer:" : "Geliştirici:"}</strong> Xiphias gladius<br>
+            <strong>${isEN ? "Contact:" : "İletişim:"}</strong> hdemirpaz@gmail.com
+          </p>
+
+          <hr style="border:none; border-top:1px solid #e5e7eb; margin:16px 0;" />
+
+          <h3>${isEN ? "Privacy Policy" : "Gizlilik Politikası"}</h3>
+          <p>
+            ${isEN
+              ? "Tarsus Guide does not collect, store, or share personal user data. Favorites are stored locally on your device only. External links (such as Google Maps) are subject to the privacy policies of those respective services."
+              : "Tarsus Guide uygulaması kişisel kullanıcı verilerini toplamaz, saklamaz veya üçüncü taraflarla paylaşmaz. Favoriler yalnızca cihazınızın yerel hafızasında tutulur. Harita yönlendirmeleri gibi harici bağlantılar ilgili servislerin kendi gizlilik politikalarına tabidir."}
+          </p>
+        </div>
+      `;
+    }
 
     function openPlaceModal(id) {
       const p = appData.places.find(x => cleanVal(x["Yerin Adı"]) === id);
