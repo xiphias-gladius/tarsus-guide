@@ -424,7 +424,22 @@ function openDiscoverModal() {
       `;
       document.getElementById("detailModal").classList.add("open");
     }
+function openDiscoverModal() {
+      const a = appData.about && appData.about[0];
+      if (!a) return;
+      const title = getField(a, "Baslik", "Baslik_EN");
+      const content = getField(a, "Icerik", "Icerik_EN");
+      const img = cleanVal(a["Gorsel"]);
 
+      document.getElementById("modalBody").innerHTML = `
+        ${img ? `<img class="cover" src="${img}" referrerpolicy="no-referrer" alt="${title}" />` : ""}
+        <div class="modal-content">
+          <div class="modal-title">${title}</div>
+          <div class="modal-desc">${content}</div>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
     function renderAbout() {
       const el = document.getElementById("aboutContainer");
       if (!el) return;
