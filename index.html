@@ -226,7 +226,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // 👇 BURAYA Apps Script'ten aldığınız .../exec URL'sini yapıştırın
+    // Apps Script .../exec URL'si
     const API_URL = "https://script.google.com/macros/s/AKfycbznFMhlSrFIcOkQBWbE20FUYr5DlNhQeO0w7JLcHTnGT9Y76s_HyBf1FC3g9nfU1nSI/exec";
 
     // Gizlenecek kategoriler (TR ve EN) — ileride açmak için [] yapmanız yeterli
@@ -380,7 +380,7 @@
         const img = cleanVal(r["Kapak Fotograf"]) || cleanVal(r["Infografik Harita"]) || "https://via.placeholder.com/600x350?text=Route";
         return `
           <div class="route-card" onclick="openRouteModal(${i})">
-            <img src="${img}" loading="lazy" alt="${title}" />
+            <img src="${img}" referrerpolicy="no-referrer" loading="lazy" alt="${title}" />
             <div class="route-body">
               <div class="route-title">${title}</div>
               <div class="route-meta"><span>⏱ ${sure}</span><span>•</span><span>🚶 ${ulasim}</span></div>
@@ -391,24 +391,6 @@
     }
 
     function openDiscoverModal() {
-  const a = appData.about && appData.about[0];
-  if (!a) return;
-  const title = getField(a, "Baslik", "Baslik_EN");
-  const content = getField(a, "Icerik", "Icerik_EN");
-  const img = cleanVal(a["Gorsel"]);
-
-  const body = document.getElementById("modalBody");
-  if (body) {
-    body.innerHTML = `
-      <h2 style="margin-top:0;">${title}</h2>
-      ${img ? `<img src="${img}" referrerpolicy="no-referrer" alt="${title}" style="width:100%; border-radius:12px; margin-bottom:12px;" />` : ""}
-      <p style="line-height:1.6;">${content}</p>
-    `;
-    document.getElementById("modalBg").classList.add("open");
-  }
-}
-
-function openDiscoverModal() {
       const a = appData.about && appData.about[0];
       if (!a) return;
       const title = getField(a, "Baslik", "Baslik_EN");
@@ -422,29 +404,14 @@ function openDiscoverModal() {
           <div class="modal-desc">${content}</div>
         </div>
       `;
-      document.getElementById("detailModal").classList.add("open");
+      document.getElementById("modalBg").classList.add("open");
     }
-function openDiscoverModal() {
-      const a = appData.about && appData.about[0];
-      if (!a) return;
-      const title = getField(a, "Baslik", "Baslik_EN");
-      const content = getField(a, "Icerik", "Icerik_EN");
-      const img = cleanVal(a["Gorsel"]);
 
-      document.getElementById("modalBody").innerHTML = `
-        ${img ? `<img class="cover" src="${img}" referrerpolicy="no-referrer" alt="${title}" />` : ""}
-        <div class="modal-content">
-          <div class="modal-title">${title}</div>
-          <div class="modal-desc">${content}</div>
-        </div>
-      `;
-      document.getElementById("detailModal").classList.add("open");
-    }
     function renderAbout() {
       const el = document.getElementById("aboutContainer");
       if (!el) return;
 
-      const isEN = (typeof lang !== "undefined" && lang === "EN");
+      const isEN = currentLang === "EN";
       const privacyUrl = "https://sites.google.com/view/tarsus-guide-gizlilik-politika/ana-sayfa";
 
       el.innerHTML = `
@@ -487,7 +454,7 @@ function openDiscoverModal() {
       const mapsUrl = coord ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coord)}` : "";
       
       document.getElementById("modalBody").innerHTML = `
-      ${img ? `<img class="cover" src="${img}" referrerpolicy="no-referrer" alt="${title}" />` : ""}
+        ${img ? `<img class="cover" src="${img}" referrerpolicy="no-referrer" alt="${title}" />` : ""}
         <div class="modal-content">
           <div class="modal-cat">${cat}</div>
           <div class="modal-title">${title}</div>
@@ -515,7 +482,7 @@ function openDiscoverModal() {
       }).join("");
 
       document.getElementById("modalBody").innerHTML = `
-        ${mapImg ? `<img class="cover" src="${mapImg}" alt="${title}" />` : ""}
+        ${mapImg ? `<img class="cover" src="${mapImg}" referrerpolicy="no-referrer" alt="${title}" />` : ""}
         <div class="modal-content">
           <div class="modal-cat">⏱ ${sure} • ${ulasim}</div>
           <div class="modal-title">${title}</div>
