@@ -445,6 +445,7 @@ function openDiscoverModal() {
       if (!el) return;
 
       const isEN = (typeof lang !== "undefined" && lang === "EN");
+      const privacyUrl = "https://sites.google.com/view/tarsus-guide-gizlilik-politika/ana-sayfa";
 
       el.innerHTML = `
         <div class="about-card" style="line-height:1.6;">
@@ -464,9 +465,13 @@ function openDiscoverModal() {
           <h3>${isEN ? "Privacy Policy" : "Gizlilik Politikası"}</h3>
           <p>
             ${isEN
-              ? "Tarsus Guide does not collect, store, or share personal user data. Favorites are stored locally on your device only. External links (such as Google Maps) are subject to the privacy policies of those respective services."
-              : "Tarsus Guide uygulaması kişisel kullanıcı verilerini toplamaz, saklamaz veya üçüncü taraflarla paylaşmaz. Favoriler yalnızca cihazınızın yerel hafızasında tutulur. Harita yönlendirmeleri gibi harici bağlantılar ilgili servislerin kendi gizlilik politikalarına tabidir."}
+              ? "You can view our full Privacy Policy page via the button below."
+              : "Detaylı Gizlilik Politikası metnimizi aşağıdaki butondan görüntüleyebilirsiniz."}
           </p>
+          <a href="${privacyUrl}" target="_blank" rel="noopener noreferrer"
+             style="display:inline-block; margin-top:8px; padding:12px 18px; background:#4c1d95; color:#fff; border-radius:10px; text-decoration:none; font-weight:600;">
+            ${isEN ? "View Full Privacy Policy" : "Gizlilik Politikasını Görüntüle"}
+          </a>
         </div>
       `;
     }
