@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tarsus Guide</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --primary: #4c1d95;
+      --primary-light: #6d28d9;
+      --bg: #f8f7fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 72px; }
+    
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(76, 29, 149, 0.2);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .app-title { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+    .lang-toggle { display: flex; background: rgba(255,255,255,0.2); border-radius: 20px; padding: 2px; }
+    .lang-btn {
+      border: none; background: transparent; color: #fff; padding: 5px 12px;
+      border-radius: 18px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active { background: #fff; color: var(--primary); }
+    .search-box {
+      width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+      border: none; outline: none; font-size: 14px; background: rgba(255,255,255,0.95);
+    }
+
+    /* Views */
+    .view { display: none; padding: 14px; }
+    .view.active { display: block; }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #3b0764, #5b21b6);
+      color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 12px rgba(76,29,149,0.18);
+    }
+    .hero-card h2 { font-size: 18px; margin-bottom: 4px; }
+    .hero-card p { font-size: 12px; opacity: 0.9; }
+    .hero-btn {
+      background: #fff; color: var(--primary); border: none; padding: 8px 14px;
+      border-radius: 20px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Category Pills */
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      background: #fff; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Cards Grid */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card {
+      background: var(--card); border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: relative; cursor: pointer;
+    }
+    .card img { width: 100%; height: 118px; object-fit: cover; background: #e5e7eb; display: block; }
+    .card-body { padding: 10px; }
+    .card-cat { font-size: 10px; font-weight: 700; color: var(--primary-light); text-transform: uppercase; margin-bottom: 3px; }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .fav-icon {
+      position: absolute; top: 8px; right: 8px; width: 30px; height: 30px;
+      border-radius: 50%; background: rgba(255,255,255,0.9); border: none;
+      display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer;
+    }
+
+    /* Routes List */
+    .route-card {
+      background: var(--card); border-radius: 16px; overflow: hidden;
+      margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); cursor: pointer;
+    }
+    .route-card img { width: 100%; height: 160px; object-fit: cover; display: block; background: #e5e7eb; }
+    .route-body { padding: 14px; }
+    .route-meta { display: flex; gap: 10px; margin: 6px 0 8px; font-size: 12px; color: var(--primary-light); font-weight: 600; }
+    .route-title { font-size: 16px; font-weight: 700; }
+    .route-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    /* About */
+    .about-card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .about-card img { width: 100%; border-radius: 12px; margin: 12px 0; }
+    .about-card h2 { color: var(--primary); margin-bottom: 8px; font-size: 20px; }
+    .about-card p { font-size: 14px; line-height: 1.6; color: var(--text); white-space: pre-line; }
+
+    /* Map */
+    #map { width: 100%; height: calc(100vh - 190px); border-radius: 16px; z-index: 1; }
+
+    /* Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 2000; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 540px; max-height: 90vh;
+      border-radius: 20px 20px 0 0; overflow-y: auto; position: relative;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal img.cover { width: 100%; height: 220px; object-fit: cover; display: block; }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px; width: 34px; height: 34px;
+      border-radius: 50%; border: none; background: rgba(0,0,0,0.6); color: #fff;
+      font-size: 18px; cursor: pointer; z-index: 10;
+    }
+    .modal-content { padding: 18px; }
+    .modal-cat { font-size: 12px; color: var(--primary-light); font-weight: 700; text-transform: uppercase; }
+    .modal-title { font-size: 21px; font-weight: 800; margin: 4px 0 10px; }
+    .modal-desc { font-size: 14px; line-height: 1.6; color: #374151; white-space: pre-line; margin-bottom: 16px; }
+    .action-btn {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      background: var(--primary); color: #fff; padding: 12px; border-radius: 12px;
+      font-weight: 700; font-size: 14px; margin-bottom: 8px; border: none; cursor: pointer;
+    }
+    .action-btn.secondary { background: #ede9fe; color: var(--primary); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+    }
+    .nav-item {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item span.icon { font-size: 19px; }
+
+    .loading, .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-title">Tarsus Guide</div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btnTR" onclick="setLang('TR')">TR</button>
+        <button class="lang-btn" id="btnEN" onclick="setLang('EN')">EN</button>
+      </div>
+    </div>
+    <input type="text" class="search-box" id="searchInput" placeholder="Mekan veya kategori ara..." oninput="renderPlaces()" />
+  </header>
+
+  <!-- Ana Sayfa -->
+  <section id="view-home" class="view active">
+    <div class="hero-card">
+      <div>
+        <h2 id="heroTitle">Tarsus'u Keşfet</h2>
+        <p id="heroSub">10 Bin Yıllık Kadim Tarih</p>
+      </div>
+      <button class="hero-btn" id="heroBtn" onclick="switchTab('about')">Keşfet</button>
+    </div>
+    <div class="cats" id="catList"></div>
+    <div id="placesContainer" class="loading">Veriler yükleniyor...</div>
+  </section>
+
+  <!-- Harita -->
+  <section id="view-map" class="view">
+    <div id="map"></div>
+  </section>
+
+  <!-- Favoriler -->
+  <section id="view-favs" class="view">
+    <div id="favsContainer" class="grid"></div>
+  </section>
+
+  <!-- Rotalar -->
+  <section id="view-routes" class="view">
+    <div id="routesContainer"></div>
+  </section>
+
+  <!-- Hakkında -->
+  <section id="view-about" class="view">
+    <div id="aboutContainer"></div>
+  </section>
+
+  <!-- Detay Modal -->
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Alt Menü -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home')" id="nav-home">
+      <span class="icon">🏠</span><span id="lbl-home">Ana Sayfa</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('map')" id="nav-map">
+      <span class="icon">🗺️</span><span id="lbl-map">Harita</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('favs')" id="nav-favs">
+      <span class="icon">❤️</span><span id="lbl-favs">Favoriler</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('routes')" id="nav-routes">
+      <span class="icon">🧭</span><span id="lbl-routes">Rotalar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('about')" id="nav-about">
+      <span class="icon">ℹ️</span><span id="lbl-about">Hakkında</span>
+    </button>
+  </nav>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // 👇 BURAYA Apps Script'ten aldığınız .../exec URL'sini yapıştırın
+    const API_URL = "BURAYA_EXEC_LINKINIZI_YAPISTIRIN";
+
+    // Gizlenecek kategoriler (TR ve EN) — ileride açmak için [] yapmanız yeterli
+    const HIDDEN_CATEGORIES = ["Lezzet Durakları", "Culinary Destinations"];
+
+    let appData = { places: [], routes: [], about: [] };
+    let currentLang = localStorage.getItem("tg_lang") || "TR";
+    let favorites = JSON.parse(localStorage.getItem("tg_favs") || "[]");
+    let selectedCat = "ALL";
+    let mapInstance = null;
+    let markersLayer = null;
+
+    const cleanVal = (v) => {
+      if (v === null || v === undefined) return "";
+      const s = String(v).trim();
+      if (s === "#VALUE!" || s === "#ERROR!" || s === "#N/A") return "";
+      return s;
+    };
+
+    const getField = (item, trKey, enKey) => {
+      const tr = cleanVal(item[trKey]);
+      const en = cleanVal(item[enKey]);
+      return currentLang === "EN" ? (en || tr) : (tr || en);
+    };
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("tg_lang", lang);
+      document.getElementById("btnTR").classList.toggle("active", lang === "TR");
+      document.getElementById("btnEN").classList.toggle("active", lang === "EN");
+      
+      document.getElementById("searchInput").placeholder = lang === "EN" ? "Search places or categories..." : "Mekan veya kategori ara...";
+      document.getElementById("heroTitle").textContent = lang === "EN" ? "Explore Tarsus" : "Tarsus'u Keşfet";
+      document.getElementById("heroSub").textContent = lang === "EN" ? "10,000 Years of Ancient History" : "10 Bin Yıllık Kadim Tarih";
+      document.getElementById("heroBtn").textContent = lang === "EN" ? "Explore" : "Keşfet";
+      
+      document.getElementById("lbl-home").textContent = lang === "EN" ? "Home" : "Ana Sayfa";
+      document.getElementById("lbl-map").textContent = lang === "EN" ? "Map" : "Harita";
+      document.getElementById("lbl-favs").textContent = lang === "EN" ? "Favorites" : "Favoriler";
+      document.getElementById("lbl-routes").textContent = lang === "EN" ? "Routes" : "Rotalar";
+      document.getElementById("lbl-about").textContent = lang === "EN" ? "About" : "Hakkında";
+
+      renderCats();
+      renderPlaces();
+      renderFavs();
+      renderRoutes();
+      renderAbout();
+      if (mapInstance) renderMarkers();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+      document.getElementById("searchInput").style.display = tab === "home" ? "block" : "none";
+
+      if (tab === "map") {
+        setTimeout(() => {
+          initMap();
+          mapInstance.invalidateSize();
+        }, 100);
+      }
+      if (tab === "favs") renderFavs();
+      window.scrollTo(0, 0);
+    }
+
+    function toggleFav(e, name) {
+      e.stopPropagation();
+      const idx = favorites.indexOf(name);
+      if (idx > -1) favorites.splice(idx, 1);
+      else favorites.push(name);
+      localStorage.setItem("tg_favs", JSON.stringify(favorites));
+      renderPlaces();
+      renderFavs();
+    }
+
+    function renderCats() {
+      const cats = new Set();
+      appData.places.forEach(p => {
+        const c = getField(p, "Kategori", "Kategori_EN");
+        if (c) cats.add(c);
+      });
+      const el = document.getElementById("catList");
+      let html = `<button class="cat-pill ${selectedCat==='ALL'?'active':''}" onclick="selectedCat='ALL';renderCats();renderPlaces();">${currentLang==='EN'?'All':'Tümü'}</button>`;
+      cats.forEach(c => {
+        html += `<button class="cat-pill ${selectedCat===c?'active':''}" onclick="selectedCat='${c.replace(/'/g,"\\'")}';renderCats();renderPlaces();">${c}</button>`;
+      });
+      el.innerHTML = html;
+    }
+
+    function cardHTML(p) {
+      const id = cleanVal(p["Yerin Adı"]);
+      const title = getField(p, "Yerin Adı", "Yerin Adı_EN");
+      const cat = getField(p, "Kategori", "Kategori_EN");
+      const img = cleanVal(p["Fotoğraf"]) || "https://via.placeholder.com/400x300?text=Tarsus";
+      const isFav = favorites.includes(id);
+      return `
+        <div class="card" onclick="openPlaceModal('${id.replace(/'/g,"\\'")}')">
+          <button class="fav-icon" onclick="toggleFav(event, '${id.replace(/'/g,"\\'")}')">${isFav ? "❤️" : "🤍"}</button>
+          <img src="${img}" loading="lazy" alt="${title}" />
+          <div class="card-body">
+            <div class="card-cat">${cat}</div>
+            <div class="card-title">${title}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderPlaces() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtered = appData.places.filter(p => {
+        const title = getField(p, "Yerin Adı", "Yerin Adı_EN").toLowerCase();
+        const cat = getField(p, "Kategori", "Kategori_EN");
+        const matchCat = selectedCat === "ALL" || cat === selectedCat;
+        const matchQ = !q || title.includes(q) || cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const container = document.getElementById("placesContainer");
+      if (!filtered.length) {
+        container.className = "empty";
+        container.textContent = currentLang === "EN" ? "No places found." : "Sonuç bulunamadı.";
+        return;
+      }
+      container.className = "grid";
+      container.innerHTML = filtered.map(cardHTML).join("");
+    }
+
+    function renderFavs() {
+      const favPlaces = appData.places.filter(p => favorites.includes(cleanVal(p["Yerin Adı"])));
+      const el = document.getElementById("favsContainer");
+      if (!favPlaces.length) {
+        el.className = "empty";
+        el.textContent = currentLang === "EN" ? "No favorites added yet." : "Henüz favori eklemediniz.";
+        return;
+      }
+      el.className = "grid";
+      el.innerHTML = favPlaces.map(cardHTML).join("");
+    }
+
+    function renderRoutes() {
+      const el = document.getElementById("routesContainer");
+      if (!appData.routes.length) {
+        el.innerHTML = `<div class="empty">${currentLang==='EN'?'No routes found.':'Rota bulunamadı.'}</div>`;
+        return;
+      }
+      el.innerHTML = appData.routes.map((r, i) => {
+        const title = getField(r, "Rota Adi", "Rota Adi_EN");
+        const sure = getField(r, "Sure", "Sure_EN");
+        const ulasim = getField(r, "Ulasim", "Ulasim_EN");
+        const ozet = getField(r, "Ozet", "Ozet_EN");
+        const img = cleanVal(r["Kapak Fotograf"]) || cleanVal(r["Infografik Harita"]) || "https://via.placeholder.com/600x350?text=Route";
+        return `
+          <div class="route-card" onclick="openRouteModal(${i})">
+            <img src="${img}" loading="lazy" alt="${title}" />
+            <div class="route-body">
+              <div class="route-title">${title}</div>
+              <div class="route-meta"><span>⏱ ${sure}</span><span>•</span><span>🚶 ${ulasim}</span></div>
+              <div class="route-desc">${ozet}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderAbout() {
+      const el = document.getElementById("aboutContainer");
+      const a = appData.about[0];
+      if (!a) return;
+      const title = getField(a, "Baslik", "Baslik_EN");
+      const content = getField(a, "Icerik", "Icerik_EN");
+      const img = cleanVal(a["Gorsel"]);
+      el.innerHTML = `
+        <div class="about-card">
+          <h2>${title}</h2>
+          ${img ? `<img src="${img}" alt="${title}" />` : ""}
+          <p>${content}</p>
+        </div>`;
+    }
+
+    function openPlaceModal(id) {
+      const p = appData.places.find(x => cleanVal(x["Yerin Adı"]) === id);
+      if (!p) return;
+      const title = getField(p, "Yerin Adı", "Yerin Adı_EN");
+      const cat = getField(p, "Kategori", "Kategori_EN");
+      const desc = getField(p, "Özet", "Detay_EN");
+      const img = cleanVal(p["Fotoğraf"]);
+      const coord = cleanVal(p["Koordinat"]).replace(/\s+/g, "");
+      const mapsUrl = coord ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coord)}` : "";
+      
+      document.getElementById("modalBody").innerHTML = `
+        ${img ? `<img class="cover" src="${img}" alt="${title}" />` : ""}
+        <div class="modal-content">
+          <div class="modal-cat">${cat}</div>
+          <div class="modal-title">${title}</div>
+          <div class="modal-desc">${desc}</div>
+          ${mapsUrl ? `<a class="action-btn" href="${mapsUrl}" target="_blank">📍 ${currentLang==='EN'?'Open in Google Maps':'Google Haritalar\'da Aç'}</a>` : ""}
+        </div>`;
+      document.getElementById("modalBg").classList.add("open");
+    }
+
+    function openRouteModal(idx) {
+      const r = appData.routes[idx];
+      if (!r) return;
+      const title = getField(r, "Rota Adi", "Rota Adi_EN");
+      const sure = getField(r, "Sure", "Sure_EN");
+      const ulasim = getField(r, "Ulasim", "Ulasim_EN");
+      const ozet = getField(r, "Ozet", "Ozet_EN");
+      const mapImg = cleanVal(r["Infografik Harita"]) || cleanVal(r["Kapak Fotograf"]);
+      const routeId = cleanVal(r["RotaID"]);
+
+      const routePlaces = appData.places.filter(p => cleanVal(p["RotaID"]).includes(routeId));
+      const placesHtml = routePlaces.map(p => {
+        const pn = getField(p, "Yerin Adı", "Yerin Adı_EN");
+        const raw = cleanVal(p["Yerin Adı"]);
+        return `<button class="action-btn secondary" onclick="openPlaceModal('${raw.replace(/'/g,"\\'")}')">📍 ${pn}</button>`;
+      }).join("");
+
+      document.getElementById("modalBody").innerHTML = `
+        ${mapImg ? `<img class="cover" src="${mapImg}" alt="${title}" />` : ""}
+        <div class="modal-content">
+          <div class="modal-cat">⏱ ${sure} • ${ulasim}</div>
+          <div class="modal-title">${title}</div>
+          <div class="modal-desc">${ozet}</div>
+          ${placesHtml ? `<h4 style="margin-bottom:8px;font-size:14px;">${currentLang==='EN'?'Stops on this Route':'Rota Durakları'}</h4>${placesHtml}` : ""}
+        </div>`;
+      document.getElementById("modalBg").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBg").classList.remove("open");
+    }
+
+    function initMap() {
+      if (mapInstance) return;
+      mapInstance = L.map("map").setView([36.9165, 34.8951], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(mapInstance);
+      markersLayer = L.layerGroup().addTo(mapInstance);
+      renderMarkers();
+    }
+
+    function renderMarkers() {
+      markersLayer.clearLayers();
+      appData.places.forEach(p => {
+        const coord = cleanVal(p["Koordinat"]).split(",");
+        if (coord.length !== 2) return;
+        const lat = parseFloat(coord[0]);
+        const lng = parseFloat(coord[1]);
+        if (isNaN(lat) || isNaN(lng)) return;
+        const id = cleanVal(p["Yerin Adı"]);
+        const title = getField(p, "Yerin Adı", "Yerin Adı_EN");
+        L.marker([lat, lng])
+          .addTo(markersLayer)
+          .bindPopup(`<b>${title}</b><br><a href="#" onclick="openPlaceModal('${id.replace(/'/g,"\\'")}');return false;">${currentLang==='EN'?'Details':'Detaylar'}</a>`);
+      });
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+
+        // Gizli kategorilerdeki mekanları en başta filtrele
+        if (Array.isArray(data.places)) {
+          data.places = data.places.filter(p => {
+            const trCat = cleanVal(p["Kategori"]).toLowerCase();
+            const enCat = cleanVal(p["Kategori_EN"]).toLowerCase();
+            return !HIDDEN_CATEGORIES.some(
+              hc => hc.toLowerCase() === trCat || hc.toLowerCase() === enCat
+            );
+          });
+        }
+
+        appData = data;
+        setLang(currentLang);
+      } catch (err) {
+        document.getElementById("placesContainer").textContent = "Veriler alınamadı. API_URL adresinizi kontrol edin.";
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
