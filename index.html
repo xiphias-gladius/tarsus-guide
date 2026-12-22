@@ -322,12 +322,12 @@
       const id = cleanVal(p["Yerin Adı"]);
       const title = getField(p, "Yerin Adı", "Yerin Adı_EN");
       const cat = getField(p, "Kategori", "Kategori_EN");
-      const img = cleanVal(p["Fotoğraf"]) || "https://via.placeholder.com/400x300?text=Tarsus";
+      const img = cleanVal(p["Fotograf"]) || "https://via.placeholder.com/400x300?text=Tarsus";
       const isFav = favorites.includes(id);
       return `
         <div class="card" onclick="openPlaceModal('${id.replace(/'/g,"\\'")}')">
           <button class="fav-icon" onclick="toggleFav(event, '${id.replace(/'/g,"\\'")}')">${isFav ? "❤️" : "🤍"}</button>
-          <img src="${img}" loading="lazy" alt="${title}" />
+          <img src="${img}" referrerpolicy="no-referrer" loading="lazy" alt="${title}" />
           <div class="card-body">
             <div class="card-cat">${cat}</div>
             <div class="card-title">${title}</div>
@@ -411,7 +411,7 @@
       const title = getField(p, "Yerin Adı", "Yerin Adı_EN");
       const cat = getField(p, "Kategori", "Kategori_EN");
       const desc = getField(p, "Özet", "Detay_EN");
-      const img = cleanVal(p["Fotoğraf"]);
+      const img = cleanVal(p["Fotograf"]);
       const coord = cleanVal(p["Koordinat"]).replace(/\s+/g, "");
       const mapsUrl = coord ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coord)}` : "";
       
