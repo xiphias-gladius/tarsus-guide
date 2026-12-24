@@ -40,6 +40,13 @@
       border-radius: 18px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .lang-btn.active { background: #fff; color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .info-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.2); color: #fff; font-size: 15px;
+      font-weight: 700; display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
     .search-box {
       width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 12px;
       border: none; outline: none; font-size: 14px; background: rgba(255,255,255,0.95);
@@ -201,9 +208,12 @@
   <header class="app-header">
     <div class="header-top">
       <div class="app-title">Tarsus Guide</div>
-      <div class="lang-toggle">
-        <button class="lang-btn active" id="btnTR" onclick="setLang('TR')">TR</button>
-        <button class="lang-btn" id="btnEN" onclick="setLang('EN')">EN</button>
+      <div class="header-actions">
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btnTR" onclick="setLang('TR')">TR</button>
+          <button class="lang-btn" id="btnEN" onclick="setLang('EN')">EN</button>
+        </div>
+        <button class="info-btn" onclick="openAboutModal()" aria-label="Hakkında ve Gizlilik Politikası">i</button>
       </div>
     </div>
     <input type="text" class="search-box" id="searchInput" placeholder="Mekan veya kategori ara..." oninput="renderPlaces()" />
@@ -237,12 +247,7 @@
     <div id="routesContainer"></div>
   </section>
 
-  <!-- Hakkında -->
-  <section id="view-about" class="view">
-    <div id="aboutContainer"></div>
-  </section>
-
-  <!-- Detay Modal -->
+   <!-- Detay Modal -->
   <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <button class="modal-close" onclick="closeModal()">×</button>
@@ -263,9 +268,6 @@
     </button>
     <button class="nav-item" onclick="switchTab('routes')" id="nav-routes">
       <span class="icon">🧭</span><span id="lbl-routes">Rotalar</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('about')" id="nav-about">
-      <span class="icon">ℹ️</span><span id="lbl-about">Hakkında</span>
     </button>
   </nav>
 
@@ -312,13 +314,11 @@
       document.getElementById("lbl-map").textContent = lang === "EN" ? "Map" : "Harita";
       document.getElementById("lbl-favs").textContent = lang === "EN" ? "Favorites" : "Favoriler";
       document.getElementById("lbl-routes").textContent = lang === "EN" ? "Routes" : "Rotalar";
-      document.getElementById("lbl-about").textContent = lang === "EN" ? "About" : "Hakkında";
-
+  
       renderCats();
       renderPlaces();
       renderFavs();
       renderRoutes();
-      renderAbout();
       if (mapInstance) renderMarkers();
     }
 
@@ -452,40 +452,37 @@
       document.getElementById("modalBg").classList.add("open");
     }
 
-    function renderAbout() {
-      const el = document.getElementById("aboutContainer");
-      if (!el) return;
-
+    function openAboutModal() {
       const isEN = currentLang === "EN";
       const privacyUrl = "https://sites.google.com/view/tarsus-guide-gizlilik-politika/ana-sayfa";
 
-      el.innerHTML = `
-        <div class="about-card" style="line-height:1.6;">
-          <h2 style="margin-top:0;">${isEN ? "About & Privacy Policy" : "Hakkında ve Gizlilik Politikası"}</h2>
-          <p>
+      document.getElementById("modalBody").innerHTML = `
+        <div class="modal-content">
+          <div class="modal-cat">${isEN ? "App Info" : "Uygulama Bilgisi"}</div>
+          <div class="modal-title">${isEN ? "About & Privacy Policy" : "Hakkında ve Gizlilik Politikası"}</div>
+          <div class="modal-desc" style="margin-bottom:12px;">
             <strong>Tarsus Guide</strong> — ${isEN
               ? "A city guide application showcasing the historical landmarks, natural beauties, and curated routes of Tarsus."
               : "Tarsus'un tarihi yerlerini, doğal güzelliklerini ve gezi rotalarını tanıtan şehir rehberi uygulaması."}
-          </p>
-          <p>
+            <br><br>
             <strong>${isEN ? "Developer:" : "Geliştirici:"}</strong> Xiphias gladius<br>
             <strong>${isEN ? "Contact:" : "İletişim:"}</strong> hdemirpaz@gmail.com
-          </p>
-
-          <hr style="border:none; border-top:1px solid #e5e7eb; margin:16px 0;" />
-
-          <h3>${isEN ? "Privacy Policy" : "Gizlilik Politikası"}</h3>
-          <p>
+          </div>
+          <hr style="border:none; border-top:1px solid #e5e7eb; margin:14px 0;" />
+          <div style="font-size:14px; font-weight:700; margin-bottom:6px;">
+            ${isEN ? "Privacy Policy" : "Gizlilik Politikası"}
+          </div>
+          <p style="font-size:13px; color:#4b5563; line-height:1.5; margin-bottom:12px;">
             ${isEN
               ? "You can view our full Privacy Policy page via the button below."
               : "Detaylı Gizlilik Politikası metnimizi aşağıdaki butondan görüntüleyebilirsiniz."}
           </p>
-          <a href="${privacyUrl}" target="_blank" rel="noopener noreferrer"
-             style="display:inline-block; margin-top:8px; padding:12px 18px; background:#4c1d95; color:#fff; border-radius:10px; text-decoration:none; font-weight:600;">
+          <a class="action-btn" href="${privacyUrl}" target="_blank" rel="noopener noreferrer">
             ${isEN ? "View Full Privacy Policy" : "Gizlilik Politikasını Görüntüle"}
           </a>
         </div>
       `;
+      document.getElementById("modalBg").classList.add("open");
     }
 
     function openPlaceModal(id) {
